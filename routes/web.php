@@ -9,25 +9,8 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Route;
 
 // Public Landing Page & Job Board
-Route::get('/', function () {
-    $stats = [
-        'jobs' => \App\Models\Lowongan::where('status_lowongan', 'Aktif')->count(),
-        'hired' => \App\Models\Lamaran::where('status_lamaran', 'Diterima')->count(),
-        'fulltime' => \App\Models\Lowongan::where('status_lowongan', 'Aktif')->whereIn('tipe_pekerjaan', ['Full-Time', 'FULL-TIME', 'Full Time', 'Fulltime'])->count(),
-        'internship' => \App\Models\Lowongan::where('status_lowongan', 'Aktif')->where(function ($q) {
-            $q->whereIn('tipe_pekerjaan', ['Magang', 'PKL', 'Magang / PKL', 'Internship', 'Internship/PKL', 'Internship / PKL'])
-                ->orWhere('tipe_pekerjaan', 'like', '%Intern%')
-                ->orWhere('tipe_pekerjaan', 'like', '%Magang%')
-                ->orWhere('tipe_pekerjaan', 'like', '%PKL%');
-        })->count(),
-    ];
-    $recentJobs = \App\Models\Lowongan::where('status_lowongan', 'Aktif')->latest()->take(3)->get();
-    
-    return Inertia::render('Public/LandingPage', [
-        'stats' => $stats,
-        'recentJobs' => $recentJobs
-    ]);
-})->name('landing');
+Route::get('/', [JobController::class, 'landing'])->name('landing');
+Route::get('/landing-stats', [JobController::class, 'landingStats'])->name('landing.stats');
 Route::get('/jobs', [JobController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{id_lowongan}', [JobController::class, 'show'])->name('jobs.show');
 
@@ -106,6 +89,7 @@ Route::middleware(['auth:pelamar'])->prefix('pelamar')->name('pelamar.')->group(
 
     // Document Actions
     Route::post('/applications/{id_lamaran}/documents', [PelamarController::class, 'uploadDocument'])->name('documents.store');
+    Route::delete('/applications/{id_lamaran}/documents/{id_dokumen}', [PelamarController::class, 'deleteDocument'])->name('documents.destroy');
     Route::get('/applications/{id_lamaran}/surat-keputusan', [PelamarController::class, 'downloadSuratKeputusan'])->name('applications.download_sk');
 });
 
